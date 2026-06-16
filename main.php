@@ -1,3 +1,28 @@
-<?php
+<?php 
+ class Tabela{
+     public $name;
+     public $pdo;
+     public function __construct($name, $host, $port, $dbname, $user, $password){
+         $this->name = $name;
+         try{
+           $this->pdo = new PDO("pgsql:host=$host;port=$port;dbname=$dbname", $user, $password);
+           $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+           echo "Conexão realizada com sucesso!\n";
+         }catch(PDOException $e){
+           die("Erro na conexão: " . $e->getMessage() . "\n");         
+         }
+     }
+     public function listarAlunos(){
+        try{
+         $sql = "SELECT * FROM $this->name";
+         $stmt = $this->pdo->query($sql);
+         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }catch(PDOException $e){
+          die("Erro na listagem: " . $e->getMessage() . "\n");
+        }
+     }      
+ }
 
-echo "Olá, mundo!" . PHP_EOL;
+ $alunos = new Tabela("alunos", "aws-1-sa-east-1.pooler.supabase.com", "6543", "postgres", "postgres.gqdmrygjothmhmacxrwo", "@nDrey10072009Ale");
+ print_r($alunos->listarAlunos());
+?>
